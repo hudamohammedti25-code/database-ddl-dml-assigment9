@@ -1,0 +1,141 @@
+Connected to the database server.
+
+========== 01_ddl.sql ==========
+
+> DROP DATABASE IF EXISTS pbp_session9_db
+OK (affected rows: 0)
+
+> CREATE DATABASE pbp_session9_db
+OK (affected rows: 1)
+
+> USE pbp_session9_db
+OK (affected rows: 0)
+
+> CREATE TABLE students ( id INT AUTO_INCREMENT PRIMARY KEY, student_no VARCHAR(20) NOT NULL UNIQUE, name VARCHAR(100) NOT NULL, email VARCHAR(150) NOT NULL UNIQUE )
+OK (affected rows: 0)
+
+> CREATE TABLE courses ( id INT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(10) NOT NULL UNIQUE, title VARCHAR(150) NOT NULL, credits TINYINT NOT NULL CHECK (credits BETWEEN 1 AND 6) )
+OK (affected rows: 0)
+
+> CREATE TABLE enrollments ( student_id INT NOT NULL, course_id INT NOT NULL, score DECIMAL(5,2) NULL CHECK (score BETWEEN 0 AND 100), PRIMARY KEY (student_id, course_id), FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE, FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE )
+OK (affected rows: 0)
+
+> ALTER TABLE students ADD COLUMN phone VARCHAR(20) NULL
+OK (affected rows: 0)
+
+> ALTER TABLE students MODIFY COLUMN name VARCHAR(150) NOT NULL
+OK (affected rows: 0)
+
+> CREATE INDEX idx_students_name ON students(name)
+OK (affected rows: 0)
+
+> CREATE TABLE temp_notes (id INT AUTO_INCREMENT PRIMARY KEY, note VARCHAR(100))
+OK (affected rows: 0)
+
+> RENAME TABLE temp_notes TO old_notes
+OK (affected rows: 0)
+
+> TRUNCATE TABLE old_notes
+OK (affected rows: 0)
+
+> DROP TABLE old_notes
+OK (affected rows: 0)
+
+> SHOW TABLES
+┌─────────┬───────────────────────────┐
+│ (index) │ Tables_in_pbp_session9_db │
+├─────────┼───────────────────────────┤
+│ 0       │ 'courses'                 │
+│ 1       │ 'enrollments'             │
+│ 2       │ 'students'                │
+└─────────┴───────────────────────────┘
+
+> DESCRIBE students
+┌─────────┬──────────────┬────────────────┬───────┬───────┬─────────┬──────────────────┐
+│ (index) │ Field        │ Type           │ Null  │ Key   │ Default │ Extra            │
+├─────────┼──────────────┼────────────────┼───────┼───────┼─────────┼──────────────────┤
+│ 0       │ 'id'         │ 'int(11)'      │ 'NO'  │ 'PRI' │ null    │ 'auto_increment' │
+│ 1       │ 'student_no' │ 'varchar(20)'  │ 'NO'  │ 'UNI' │ null    │ ''               │
+│ 2       │ 'name'       │ 'varchar(150)' │ 'NO'  │ 'MUL' │ null    │ ''               │
+│ 3       │ 'email'      │ 'varchar(150)' │ 'NO'  │ 'UNI' │ null    │ ''               │
+│ 4       │ 'phone'      │ 'varchar(20)'  │ 'YES' │ ''    │ null    │ ''               │
+└─────────┴──────────────┴────────────────┴───────┴───────┴─────────┴──────────────────┘
+
+========== 02_dml.sql ==========
+
+> USE pbp_session9_db
+OK (affected rows: 0)
+
+> INSERT INTO students (student_no, name, email, phone) VALUES ('20250040220', 'Huda Mohammed Shueai Gamil Mohammed', 'huda@example.com', NULL), ('S002', 'Sample Student A', 'student.a@example.com', '0800000001'), ('S003', 'Sample Student B', 'student.b@example.com', NULL)
+OK (affected rows: 3)
+
+> INSERT INTO courses (code, title, credits) VALUES ('PBP', 'Platform Based Programming', 3), ('SE', 'Software Engineering', 3), ('DB', 'Database Systems', 2)
+OK (affected rows: 3)
+
+> INSERT INTO enrollments (student_id, course_id, score) VALUES (1, 1, 90), (1, 2, 88), (2, 1, 75), (3, 3, NULL)
+OK (affected rows: 4)
+
+> SELECT * FROM students
+┌─────────┬────┬───────────────┬───────────────────────────────────────┬─────────────────────────┬──────────────┐
+│ (index) │ id │ student_no    │ name                                  │ email                   │ phone        │
+├─────────┼────┼───────────────┼───────────────────────────────────────┼─────────────────────────┼──────────────┤
+│ 0       │ 1  │ '20250040220' │ 'Huda Mohammed Shueai Gamil Mohammed' │ 'huda@example.com'      │ null         │
+│ 1       │ 2  │ 'S002'        │ 'Sample Student A'                    │ 'student.a@example.com' │ '0800000001' │
+│ 2       │ 3  │ 'S003'        │ 'Sample Student B'                    │ 'student.b@example.com' │ null         │
+└─────────┴────┴───────────────┴───────────────────────────────────────┴─────────────────────────┴──────────────┘
+
+> SELECT s.name, c.title, e.score FROM enrollments e JOIN students s ON s.id = e.student_id JOIN courses c ON c.id = e.course_id ORDER BY s.name, c.title
+┌─────────┬───────────────────────────────────────┬──────────────────────────────┬─────────┐
+│ (index) │ name                                  │ title                        │ score   │
+├─────────┼───────────────────────────────────────┼──────────────────────────────┼─────────┤
+│ 0       │ 'Huda Mohammed Shueai Gamil Mohammed' │ 'Platform Based Programming' │ '90.00' │
+│ 1       │ 'Huda Mohammed Shueai Gamil Mohammed' │ 'Software Engineering'       │ '88.00' │
+│ 2       │ 'Sample Student A'                    │ 'Platform Based Programming' │ '75.00' │
+│ 3       │ 'Sample Student B'                    │ 'Database Systems'           │ null    │
+└─────────┴───────────────────────────────────────┴──────────────────────────────┴─────────┘
+
+> UPDATE enrollments SET score = 80 WHERE student_id = 2 AND course_id = 1
+OK (affected rows: 1)
+
+> SELECT * FROM enrollments WHERE student_id = 2
+┌─────────┬────────────┬───────────┬─────────┐
+│ (index) │ student_id │ course_id │ score   │
+├─────────┼────────────┼───────────┼─────────┤
+│ 0       │ 2          │ 1         │ '80.00' │
+└─────────┴────────────┴───────────┴─────────┘
+
+> DELETE FROM students WHERE student_no = 'S003'
+OK (affected rows: 1)
+
+> SELECT * FROM students
+┌─────────┬────┬───────────────┬───────────────────────────────────────┬─────────────────────────┬──────────────┐
+│ (index) │ id │ student_no    │ name                                  │ email                   │ phone        │
+├─────────┼────┼───────────────┼───────────────────────────────────────┼─────────────────────────┼──────────────┤
+│ 0       │ 1  │ '20250040220' │ 'Huda Mohammed Shueai Gamil Mohammed' │ 'huda@example.com'      │ null         │
+│ 1       │ 2  │ 'S002'        │ 'Sample Student A'                    │ 'student.a@example.com' │ '0800000001' │
+└─────────┴────┴───────────────┴───────────────────────────────────────┴─────────────────────────┴──────────────┘
+
+> SELECT * FROM enrollments
+┌─────────┬────────────┬───────────┬─────────┐
+│ (index) │ student_id │ course_id │ score   │
+├─────────┼────────────┼───────────┼─────────┤
+│ 0       │ 1          │ 1         │ '90.00' │
+│ 1       │ 1          │ 2         │ '88.00' │
+│ 2       │ 2          │ 1         │ '80.00' │
+└─────────┴────────────┴───────────┴─────────┘
+
+> SELECT c.code, COUNT(*) AS total_students, ROUND(AVG(e.score), 2) AS average_score FROM enrollments e JOIN courses c ON c.id = e.course_id GROUP BY c.code ORDER BY c.code
+┌─────────┬───────┬────────────────┬───────────────┐
+│ (index) │ code  │ total_students │ average_score │
+├─────────┼───────┼────────────────┼───────────────┤
+│ 0       │ 'PBP' │ 2              │ '85.00'       │
+│ 1       │ 'SE'  │ 1              │ '88.00'       │
+└─────────┴───────┴────────────────┴───────────────┘
+
+========== Parameterised query ==========
+┌─────────┬───────────────┬───────────────────────────────────────┐
+│ (index) │ student_no    │ name                                  │
+├─────────┼───────────────┼───────────────────────────────────────┤
+│ 0       │ '20250040220' │ 'Huda Mohammed Shueai Gamil Mohammed' │
+└─────────┴───────────────┴───────────────────────────────────────┘
+Connection closed.
